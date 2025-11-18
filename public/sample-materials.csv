@@ -1,0 +1,6 @@
+name,sku,category,description,quantity,unit,weight
+Steel Beams I-100,STL-BEAM-I100,Structural Steel,I-beam 100mm depth,50,pieces,25.5
+Concrete Mix 30MPa,CONC-MIX-30,Concrete,High-strength concrete mix,1000,kg,1
+Lumber 2x4x8,LUM-2X4X8,Wood,Dimensional lumber,500,pieces,4.5
+Drywall 4x8,DRY-4X8,Finishing,Standard drywall sheet,200,sheets,23
+Rebar #4,RBAR-4,Reinforcement,Grade 60 rebar,300,pieces,0.668

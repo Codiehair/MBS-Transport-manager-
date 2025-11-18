@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String
+  role          String    // ADMIN, DRIVER, CUSTOMER, DISPATCHER
+  password      String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  assignedDeliveries Delivery[] @relation("DriverDeliveries")
+  createdDeliveries  Delivery[] @relation("CreatedByUser")
+}
+
+model Customer {
+  id          String     @id @default(cuid())
+  name        String
+  email       String     @unique
+  phone       String
+  address     String
+  city        String
+  postalCode  String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  deliveries  Delivery[]
+}
+
+model Material {
+  id          String     @id @default(cuid())
+  name        String
+  sku         String     @unique
+  category    String
+  description String?
+  quantity    Int
+  unit        String     // e.g., "kg", "m3", "pieces"
+  weight      Float?     // in kg
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  deliveryItems DeliveryItem[]
+}
+
+model Delivery {
+  id              String          @id @default(cuid())
+  orderNumber     String          @unique
+  purchaseOrder   String?         // Purchase Order Number
+  salesOrder      String?         // Sales Order Number
+  status          String          // SCHEDULED, IN_TRANSIT, DELIVERED, CANCELLED, DELAYED
+  scheduledDate   DateTime
+  completedDate   DateTime?
+
+  // Location
+  pickupAddress   String
+  deliveryAddress String
+  deliveryCity    String
+  deliveryPostal  String
+
+  // Tracking
+  currentLat      Float?
+  currentLng      Float?
+
+  // Proof of Delivery
+  proofOfDeliveryPhoto String?    // URL/path to uploaded photo
+  deliverySignature    String?    // Signature data or URL
+
+  // Relationships
+  customerId      String
+  customer        Customer        @relation(fields: [customerId], references: [id])
+
+  driverId        String?
+  driver          User?           @relation("DriverDeliveries", fields: [driverId], references: [id])
+
+  createdById     String
+  createdBy       User            @relation("CreatedByUser", fields: [createdById], references: [id])
+
+  items           DeliveryItem[]
+  notes           DeliveryNote[]
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model DeliveryItem {
+  id          String   @id @default(cuid())
+  quantity    Int
+
+  deliveryId  String
+  delivery    Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  materialId  String
+  material    Material @relation(fields: [materialId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model DeliveryNote {
+  id          String   @id @default(cuid())
+  content     String
+  isInternal  Boolean  @default(false)
+
+  deliveryId  String
+  delivery    Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+}
